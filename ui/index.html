@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://art.relay.invalid https://box.relay.invalid https://images.gog.com https://shared.steamstatic.com https://shared.fastly.steamstatic.com https://shared.akamai.steamstatic.com https://images.gog-statics.com https://media.retroachievements.org; base-uri 'none'; form-action 'none'">
+<title>Relay</title>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="shop.css">
+<link rel="stylesheet" href="downloads.css">
+<link rel="stylesheet" href="controllers.css">
+<link rel="stylesheet" href="analog.css">
+<script defer src="icons.js"></script>
+<script defer src="roms.js"></script>
+<script defer src="shop.js"></script>
+<script defer src="downloads.js"></script>
+<script defer src="controllers.js"></script>
+<script defer src="analog.js"></script>
+<link rel="stylesheet" href="personal.css">
+<script defer src="organize.js"></script>
+<script defer src="actions.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<div id="splash"><div><img src="relay.ico" width="66"><strong>Relay</strong></div><div class="line"></div><span>Reading your local libraries…</span></div>
+<aside><div class="brand"><svg viewBox="0 0 32 32" width="38" height="38" aria-hidden="true" fill="var(--lime)"><path d="M7 5H14L7 27H0Z M17 5H28L32 10 29 18 23 20 28 27H19L14 18 15 15H23L24 11H15Z"/></svg>Relay</div><nav id="nav"></nav><div id="profile"></div></aside>
+<main>
+<header><h1 id="heading"></h1><div class="search" id="search"></div><div id="actions"></div></header>
+<section id="scroll"><div id="page"></div></section>
+</main>
+<section id="shop" aria-label="Store browser" hidden></section>
+<dialog id="modal"></dialog><div id="toast" role="status"></div>
+</body></html>
+

@@ -1,0 +1,34 @@
+#shop[hidden],#shop [hidden]{display:none}
+.shopping main{visibility:hidden}
+#shop{position:fixed;z-index:5;inset:0 0 0 var(--sidebar);background:var(--bg);display:flex;flex-direction:column}
+.shopBar{height:76px;padding:0 clamp(13px,1.5vw,30px);flex:none;display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);position:relative}
+.shopBar .icon{height:35px;width:34px}
+.shopBar .changeShop{height:39px;background:#1c1e24;font-size:14px;gap:10px;flex:none}
+.changeShop:focus-within{border-color:var(--lime)}
+.changeShop>svg:first-child{width:20px;height:20px}
+.changeShop>svg:nth-child(3){color:var(--muted)}
+.shopNav{display:flex;gap:1px;align-items:center;flex:none}
+.shopNav button:disabled:hover{background:transparent;border-color:transparent}
+.shopOrigin{height:39px;flex:1;display:flex;align-items:center;gap:9px;padding:0 3px 0 13px;border:1px solid var(--line);border-radius:10px;background:#191a20;color:#d0d3dc;font-size:13px}
+.shopOrigin>svg{width:15px;color:var(--muted)}
+.shopOrigin .ell{flex:1;user-select:text}
+.shopExternal{flex:none}
+#shopAudio svg{width:18px}
+#shop.waiting .shopBar:after{position:absolute;content:"";height:2px;bottom:0;width:23%;border-radius:2px;background:linear-gradient(90deg,transparent,var(--lime),transparent);animation:shopload 1.5s ease-in-out infinite}
+@keyframes shopload{from{left:-23%;opacity:0}15%,85%{opacity:1}to{left:100%;opacity:0}}
+.shopBar{overflow:hidden}
+.shopWarning{display:flex;align-items:center;gap:10px;padding:5px 20px;background:#2c261b;color:#ffdc98;font-size:13px}
+#shopSurface{flex:1;min-height:0;display:grid;place-items:center}
+.shopLoading,.shopError{display:grid;place-items:center;gap:16px;text-align:center;max-width:490px;padding:25px}
+.shopLoading>svg,.shopError>svg{width:43px;height:43px;color:var(--lime)}
+.shopError>div{display:flex;gap:12px}
+.shopIntro{display:flex;align-items:center;gap:15px;margin:27px 0 15px}
+.shopIntro p{font-size:13px}
+.shopIntro h2{font-size:20px}
+.storeActions{display:flex;gap:8px}
+.storeActions .btn{justify-content:space-between;padding-inline:13px;flex-direction:row-reverse}
+.storeActions .btn svg{color:var(--lime)}
+.storeActions .icon{color:#b5bbcc}
+.storeActions .icon:hover{color:white}
+@media(max-width:1160px){.shopBar{gap:7px;height:68px}.shopBar .icon{width:31px}.shopBar .changeShop{font-size:13px}.shopOrigin{font-size:12px}.shopBar .shopExternal{width:38px;font-size:0;gap:0;padding:0}.shopBar .changeShop{gap:7px}.shopIntro{align-items:flex-start;flex-direction:column;gap:6px}}
+@media(max-width:940px){.shopBar{padding:0 9px;gap:5px}.shopBar .changeShop{padding-inline:9px}.shopBar .icon{width:29px}.shopOrigin{gap:5px;padding-left:7px}}
