@@ -20,7 +20,8 @@ try{
     }
     foreach($exe in 'Relay.exe','Relay ROMs.exe'){
         $f=Get-Item -LiteralPath (Join-Path $payload $exe)
-        if($f.Length -lt 50000000 -or $f.VersionInfo.ProductVersion -ne $version){throw "Unexpected version or missing runtime in $exe"}
+        # The .NET SDK appends +<commit> to the informational version in a Git checkout.
+        if($f.Length -lt 50000000 -or $f.VersionInfo.ProductVersion.Split('+')[0] -ne $version){throw "Unexpected version or missing runtime in $exe"}
     }
     $licenses=New-Item -ItemType Directory -Path (Join-Path $payload 'Licenses') -Force
     Copy-Item -Path Licenses\*.txt -Destination $licenses.FullName -Force
