@@ -124,7 +124,7 @@ Section "Relay and Start menu shortcut" SecApp
   SetOverwrite on
   File "${PAYLOAD}\Relay.exe"
   File "${PAYLOAD}\Relay ROMs.exe"
-  File "..\README.md"
+  File "${PAYLOAD}\README.md"
   File "..\THIRD-PARTY.txt"
   SetOutPath "$INSTDIR\Licenses"
   File "${PAYLOAD}\Licenses\*.*"

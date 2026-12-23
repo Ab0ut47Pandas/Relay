@@ -215,7 +215,7 @@ public sealed partial class Library {
         var recent=Games.Values.Where(g=>g.Awards.Count>0).DistinctBy(g=>g.RetroId>0?"ra:"+g.RetroId:g.Id)
             .SelectMany(g=>g.Awards.Where(a=>a.Time>0 && a.Earned).Select(a=>new {g.Id,a.Name,a.Icon,a.Time})).OrderByDescending(a=>a.Time).Take(30);
         var romOverlay=new {available=SteamRomOverlay.Find()!=0,disabled=p.DisableRomOverlay};
-        return new {type="state",historyUpdated=History.Updated,romOverlay,steamFamily=FamilySummary(),ra=Roms.Ra.Summary(Games.Values),romFolder=Directory.Exists(Roms.Folder),ps2=Roms.HasPs2,games,recent,Friends,Username,Avatar,Scanned,clients=Clients.Keys,active=Active,warnings=Warnings,p.Favorites,p.Layout,p.Sort,p.InstallQueue,p.Theme,p.Density,p.Plans,p.Views};
+        return new {type="state",historyUpdated=History.Updated,romOverlay,steamFamily=FamilySummary(),ra=Roms.Ra.Summary(Games.Values),romCores=RomCollection.CoreNames,romFolder=Directory.Exists(Roms.Folder),ps2=Roms.HasPs2,games,recent,Friends,Username,Avatar,Scanned,clients=Clients.Keys,active=Active,warnings=Warnings,p.Favorites,p.Layout,p.Sort,p.InstallQueue,p.Theme,p.Density,p.Plans,p.Views};
     }
 }
 

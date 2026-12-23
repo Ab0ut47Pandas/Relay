@@ -39,15 +39,41 @@ function overlaySettings(){
  <div class="tags">${button("romOverlay",enabled?"off":"on","gamepad-2",enabled?"Disable for ROMs":"Enable for ROMs")}${button("installFolder","","folder-open","Relay folder")}${button("steamInput","settings","settings-2","Controller settings")}</div>
  </div>`);
 }
+function emulatorSetup(){
+ dialogId="";detail=null;
+ const links=(id,title)=>button("emulatorSite",id,"external-link",title);
+ const cores=new Map();
+ for(const [system,core] of Object.entries(data.romCores)){
+  if(!cores.has(core))cores.set(core,[]);
+  cores.get(core).push(consoleNames[system]||system);
+ }
+ openBox(`<div id="emulatorSetup" class="content">
+ <div class="label">ROMs</div><h2>Emulator setup</h2>
+ <p>These links open official sites in your browser. Install the emulator separately and use your own games and firmware.</p>
+ <div class="raSteps">
+ <section><h3>RetroArch</h3>
+ <p>Install the Windows desktop version. In <strong>Online Updater → Core Downloader</strong>, get the core for your system. Keep it in the <strong>cores</strong> folder beside retroarch.exe.</p>
+ <div class="tags">${links("retroarch","Get RetroArch")}${links("cores","Core guide")}</div></section>
+ <section><h3>PCSX2 · PlayStation 2</h3>
+ <p>Run PCSX2 once and configure your own PS2 BIOS. ${data.ps2?"Choose <strong>Add PS2 disc</strong> below.":"Choose <strong>Add ROMs</strong> below, select a PS2 disc image and pick <strong>pcsx2-qt.exe</strong>."}</p>
+ <div class="tags">${links("pcsx2","Get PCSX2")}${data.ps2?button("add","ps2","plus","Add PS2 disc"):""}</div></section>
+ </div>
+ <h3>RetroArch cores by system</h3>
+ <dl class="coreGuide">${[...cores].map(([core,names])=>`<div><dt>${e(names.join(" · "))}</dt><dd>${e(coreNames[core]||core)}</dd></div>`).join("")}</dl>
+ <div class="row"><p class="grow">Select files for one emulator at a time. Choose <strong>retroarch.exe</strong> or another emulator when prompted. Change it later in <strong>Launch options</strong>.</p>
+ ${button("add","rom","plus","Add ROMs","primary")}</div></div>`);
+}
 function romBar(){
  const ids=Object.keys(consoleNames).filter(k=>romGroups.some(group=>(group[0].platform||"other")===k));
  const count=romGroups.reduce((n,f)=>n+f.length,0);
- if(!count)return note("gamepad-2","Add one or more files for the same emulator.",button("add","rom","plus","Add ROMs"));
+ const setup=button("emulatorSetup","","wrench","Emulator setup");
+ if(!count)return note("gamepad-2","Need an emulator? Find official downloads and the right core for your system.",setup);
  const manuals=romGroups.filter(f=>f.some(g=>g.hasManual)).length;
  const filtered=romGroups.filter(matchMedia);
  return `<div class="systems"><div class="row romTools">
   <div class="grow"><h2>${systemFilter==="all"?"All systems":e(consoleNames[systemFilter])}</h2><div class="small">${number(romGroups.length)} titles · ${number(count)} files · ${number(manuals)} manuals</div></div>
   ${button("onThisDay","rom","calendar","","","This day in ROM history")}
+  ${setup}
   ${button("overlaySettings","","monitor-play","Steam overlay · "+overlayMode())}
   ${button("raSetup","","trophy","RetroAchievements")}
   <select id="romMedia" aria-label="Filter ROMs">${Object.entries({all:"All media",achievements:"With achievements",manual:"With manual",missing:"Missing manual",noart:"Missing artwork"}).map(([k,v])=>`<option value="${k}" ${mediaFilter===k?"selected":""}>${v}</option>`).join("")}</select>

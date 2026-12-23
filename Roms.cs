@@ -53,6 +53,13 @@ public sealed class RomCollection {
         _=>""
     };
     public static string Core(string platform)=>Profiles.TryGetValue(platform,out var pair) ? pair.Core:"";
+    public static readonly IReadOnlyDictionary<string,string> CoreNames=Profiles.ToDictionary(p=>p.Key,p=>p.Value.Core);
+    public static string? SetupLink(string key)=>key switch {
+        "retroarch"=>"https://www.retroarch.com/platforms.html",
+        "cores"=>"https://docs.libretro.com/guides/download-cores/",
+        "pcsx2"=>"https://pcsx2.net/downloads/",
+        _=>null
+    };
     public static bool Retro(string exe)=>Path.GetFileName(exe).Equals("retroarch.exe",StringComparison.OrdinalIgnoreCase);
     public static bool IsPcsx2(string exe)=>Path.GetFileName(exe).Equals("pcsx2-qt.exe",StringComparison.OrdinalIgnoreCase);
     public static bool Ps2Image(string file)=>Path.GetExtension(file).ToLowerInvariant() is ".iso" or ".chd" or ".cso" or ".zso" or ".bin" or ".img" or ".mdf";

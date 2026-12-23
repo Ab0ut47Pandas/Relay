@@ -1,6 +1,20 @@
 # Relay
 
-Relay is a local Windows game library. Run Relay.exe, then select a cover to see its available platforms, achievements and launch options. Use Ctrl+K to search, the heart to save a favorite and the circular arrow to scan again.
+Browse PC games and ROMs in one Windows library. Select a cover to see available platforms, achievements and launch options. Press **Ctrl+K** to search or try **On this day** to rediscover a game on its release anniversary.
+
+**[Download Relay for Windows](https://github.com/Ab0ut47Pandas/Relay/releases/latest)** · [Install](#install-on-windows) · [Emulator setup](#emulator-setup) · [Gaming history](#this-day-in-gaming-history)
+
+<!-- screenshots:start -->
+## Screenshots
+
+![Relay library with the Continue playing banner above a grid of Steam, GOG and Epic games](docs/screenshots/library.png)
+
+| This day in gaming history | ROM library | Emulator setup |
+| --- | --- | --- |
+| [![Super Mario World release date and four video histories](docs/screenshots/history.png)](docs/screenshots/history.png) | [![ROMs by system with cover art and play buttons](docs/screenshots/roms.png)](docs/screenshots/roms.png) | [![RetroArch core list and PCSX2 download links](docs/screenshots/emulators.png)](docs/screenshots/emulators.png) |
+
+*Select a screenshot to enlarge it. The screenshots show a sample library and playtimes. Games and artwork belong to their respective owners.*
+<!-- screenshots:end -->
 
 ## Install on Windows
 
@@ -103,14 +117,41 @@ The store handles sign-in and payment. Some account providers, popups, payment r
 
 The store viewer is created on demand in a separate WebView2 profile. It has no Relay message bridge, local library mappings or host objects. It allows approved HTTPS hosts for the selected store, requires a Save prompt for supported downloads, blocks external app links, and disables browser password saving and form autofill. Signed-in sessions and site data can persist after closing the view. To remove them, use **Settings & data → Clear store data**. This leaves your regular browser and Relay's local catalog alone.
 
+## Emulator setup
+
+Open **ROMs → Emulator setup** or **Add game → Emulator setup** for official downloads and a list of cores. Relay includes the Steam shortcut helper **Relay ROMs.exe**. Emulators, cores, game files and BIOS files are separate. You can skip this setup if you only play PC games.
+
+### RetroArch
+
+1. Install the Windows desktop build from [RetroArch](https://www.retroarch.com/platforms.html).
+2. In RetroArch, choose **Online Updater → Core Downloader** and install the cores for the systems you play. Relay looks for them in the `cores` folder beside `retroarch.exe`. See the [official core guide](https://docs.libretro.com/guides/download-cores/) if the downloader is missing.
+3. In Relay, choose **ROMs → Add ROMs**, select one or more files for the same emulator, then select `retroarch.exe` if prompted. Select **Play** to launch a game.
+
+| System | RetroArch core | Files Relay recognizes |
+| --- | --- | --- |
+| Game Boy, Game Boy Color | Gambatte | `.gb`, `.gbc` |
+| Game Boy Advance | mGBA | `.gba` |
+| NES | FCEUmm | `.nes` |
+| Super Nintendo | Snes9x | `.sfc`, `.smc` |
+| Genesis, Master System, Game Gear | Genesis Plus GX | `.md`, `.gen`, `.bin`, `.sms`, `.gg` |
+| Neo Geo Pocket, Neo Geo Pocket Color | Beetle NeoPop | `.ngp`, `.ngc` |
+| Neo Geo | FinalBurn Neo | `.zip` inside a folder named `NEOGEO` |
+| PlayStation | PCSX ReARMed | `.pbp` |
+
+Relay treats a standalone `.bin` as a Genesis cartridge when you select RetroArch. For other systems or formats, use a compatible emulator that accepts the game path as its argument. Choose **All files** in the file picker if the extension is hidden.
+
+### PlayStation 2
+
+1. Get the Windows version of [PCSX2](https://pcsx2.net/downloads/). Run its [first-time setup](https://github.com/PCSX2/pcsx2/blob/master/pcsx2/Docs/Configuration_Guide/Configuration_Guide.md) with a BIOS from your own PS2. Set up your controller and memory cards in PCSX2.
+2. In Relay, choose **ROMs → Add ROMs**, select a disc image such as an ISO or CHD and choose `pcsx2-qt.exe`. If **Add PS2 disc** is already available, it uses your configured copy of PCSX2.
+3. Select **Play**. Press **Esc** for the PCSX2 pause menu.
+
 ## Playing ROMs
 
 Choose **ROMs** and select a system or search for a title. Press the green Play button or open the cover and select a **Version** if several editions are available. Relay prefers the last edition you played. You can also find these titles in **Library**, where **PC only** hides them. Launching Relay.exe with the --roms argument opens this page directly.
 
 - RetroArch uses its configured cores and save directories. Press **F1** for the menu and **Esc** to quit. On Neo Geo, use Select to insert a coin and Start to begin.
 - **Add ROMs** links selected files in place. Supported cartridge images and PlayStation PBP files can use the configured RetroArch automatically. For other formats, choose an emulator that accepts a file path. Use **Launch options** to change the emulator. If you move a linked file, add it again from the new location.
-- If PCSX2 is configured, use **Add PS2 disc**. Press **Esc** for its pause menu. Use PCSX2 to configure memory cards, controllers and firmware.
-- Configure firmware in your emulator before playing. Relay does not provide BIOS files.
 - Relay loads missing cover images on demand from [Libretro thumbnails](https://github.com/libretro-thumbnails/libretro-thumbnails) on raw.githubusercontent.com. Requests include the public cover filename. Your local paths, game data and saves stay on your PC. Cached art remains available offline.
 
 ## Steam overlay for local games and ROMs

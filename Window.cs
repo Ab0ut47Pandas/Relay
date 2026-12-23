@@ -151,6 +151,9 @@ internal sealed partial class Window : Form {
                 case "raSync":case "raSwitch":case "raGame":case "raLink":case "raUnlink":
                     await SyncRetro(action,id,value);return;
                 case "raOpen":OpenRetro(id);return;
+                case "emulatorSite":
+                    if(RomCollection.SetupLink(id) is string setupUrl)Process.Start(Launch.External(setupUrl))?.Dispose();
+                    return;
                 case "add":PickLocal(id is "rom" or "ps2",id=="ps2");return;
                 case "heStart":StartAnalog();return;
                 case "heStop":StopAnalog();return;

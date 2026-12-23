@@ -37,6 +37,9 @@ try{
         if($_.Name -notmatch '^[a-zA-Z0-9+_.-]+\.txt$'){throw 'Unexpected license filename'}
         'Delete "$INSTDIR\Licenses\'+$_.Name+'"'
     }|Set-Content -Encoding ascii artifacts\refine\licenses.nsh
+    # Keep the offline guide usable without shipping the GitHub screenshot gallery.
+    $guide=(Get-Content -LiteralPath README.md -Raw) -replace '(?s)<!-- screenshots:start -->.*?<!-- screenshots:end -->','[View screenshots on GitHub](https://github.com/Ab0ut47Pandas/Relay#screenshots)'
+    Set-Content -LiteralPath (Join-Path $payload 'README.md') -Value $guide -Encoding utf8 -NoNewline
     $flags=@('/V2',"/DVERSION=$version")
     if($Verify){$flags+='/DVERIFY=local'}
     & $Compiler @flags installer\Relay.nsi

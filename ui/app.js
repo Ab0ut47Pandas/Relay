@@ -257,7 +257,8 @@ function openBox(html,small=false){
 function addGame(){
  openBox(`<div class="content"><h2>Add to library</h2><p style="margin:8px 0 20px">Select one or more files from your PC.</p><div class="stack">
  <button class="option" ${act("add","local")}>${svg("monitor","largeicon")}<div class="grow"><strong>Local games</strong><p>Choose Windows executables.</p></div>${svg("chevron-right")}</button>
- <button class="option" ${act("add","rom")}>${svg("gamepad-2","largeicon")}<div class="grow"><strong>ROMs &amp; emulators</strong><p>Supported files use RetroArch automatically.</p></div>${svg("chevron-right")}</button>
+ <button class="option" ${act("add","rom")}>${svg("gamepad-2","largeicon")}<div class="grow"><strong>ROMs &amp; emulators</strong><p>Link game files and choose an emulator if prompted.</p></div>${svg("chevron-right")}</button>
+ <button class="option" ${act("emulatorSetup")}>${svg("wrench","largeicon")}<div class="grow"><strong>Emulator setup</strong><p>Get RetroArch, its cores or PCSX2.</p></div>${svg("chevron-right")}</button>
    ${data.ps2?`<button class="option" ${act("add","ps2")}>${svg("gamepad-2","largeicon")}<div class="grow"><strong>PlayStation 2</strong><p>Choose PS2 disc images for PCSX2.</p></div>${svg("chevron-right")}</button>`:""}
  <button class="option" ${act("refresh")}>${svg("refresh-cw","largeicon")}<div class="grow"><strong>Refresh libraries</strong><p>Read local launchers and game installs again.</p></div>${svg("chevron-right")}</button>
  </div></div>`,true);
@@ -360,6 +361,7 @@ function perform(cmd,id,value){
   case "plus":addGame();break;
   case "settings":settings();break;
   case "raSetup":retroSetup(id);break;
+  case "emulatorSetup":emulatorSetup();break;
   case "overlaySettings":overlaySettings();break;
   case "romOverlay":modal.close();send(cmd,id);break;
   case "raLink":send(cmd,id,$("#raId").value);break;

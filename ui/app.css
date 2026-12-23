@@ -244,6 +244,9 @@ nav{scrollbar-width:none}
 .romHero:before{display:none}.romHero .label{color:var(--tone);margin-bottom:10px}.romHero .heroactions{margin-top:20px}
 .romMini{width:140px}.romMini .badge{display:none}
 .romTools{flex-wrap:wrap}.romTools .grow{min-width:220px}
+.coreGuide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:0 24px;margin:0 0 20px}
+.coreGuide div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:9px 0;font-size:13px}
+.coreGuide dt{color:#b9beca}.coreGuide dd{margin:0;font-weight:600;text-align:right}
 .bookInfo{overflow-wrap:anywhere}.bookButtons{flex-shrink:0;gap:5px}
 .bookShortcut{margin-top:6px;color:#dce1e9;font-size:12px}
 .bookShortcut kbd{display:inline-block;font:600 11px "Segoe UI",sans-serif;color:var(--lime);background:#24292d;border:1px solid #485047;border-bottom-width:2px;border-radius:5px;padding:1px 6px;margin-right:4px}

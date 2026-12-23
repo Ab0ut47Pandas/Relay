@@ -32,6 +32,58 @@ internal sealed partial class Window {
             Environment.ExitCode=1;
         }
         await WaitFor("!!document.querySelector('.card')",45000);
+        if(Environment.GetCommandLineArgs().Contains("--test-emulators")){
+            Directory.CreateDirectory(@"artifacts\gallery");
+            Check("Only official setup links",RomCollection.SetupLink("retroarch")=="https://www.retroarch.com/platforms.html" &&
+                RomCollection.SetupLink("cores")=="https://docs.libretro.com/guides/download-cores/" &&
+                RomCollection.SetupLink("pcsx2")=="https://pcsx2.net/downloads/" && RomCollection.SetupLink("https://example.org")==null);
+            // Capture only a sample profile. Discard personal settings, ownership, activity and profile fields.
+            await Js("""
+                window.demo={romCores:data.romCores,clients:[],games:[],favorites:[],views:[],plans:{},theme:"volt",density:"normal",sort:"Recent",layout:"grid"};
+                window.samples=[
+                    "Elden Ring","Celeste","Control Ultimate Edition","Stardew Valley","Hades","Portal 2","Red Dead Redemption 2",
+                    "Sonic Mania","Terraria","Death Stranding","Subnautica","Disco Elysium","Frostpunk","No Man's Sky","Half-Life 2",
+                    "Super Mario World","Metroid Fusion","Sonic the Hedgehog","Kirby's Adventure","Donkey Kong Country","F-Zero",
+                    "Golden Sun","Super Mario Bros. 3","Mario Kart - Super Circuit","Chrono Trigger","Castlevania","Tetris",
+                    "Mega Man X","Super Metroid","Final Fantasy VI Advance","EarthBound","Star Fox","Super Mario Kart","Super Mario Land",
+                    "Super Mario Bros.","Mega Man 2","Street Fighter II","Super Castlevania IV","Contra","Sonic the Hedgehog 2"
+                ].map((name,i)=>{
+                    const g=data.games.find(x=>clean(x.title)===clean(name)&&!!x.cover&&(i>=15?x.source==="rom":x.source!=="rom"));
+                    if(!g)return null;
+                    const {id,title,source,platform,cover,hero,release,historyTopic,genre,hasManual}=g;
+                    return {id,title,source,platform,cover,hero,release,historyTopic,genre,hasManual,installed:true,last:100-i,minutes:i<15?Math.round(840/(i+1)):0};
+                }).filter(Boolean);
+                setData(demo);go("rom");
+                """);
+            await Dom("Setup and Add ROMs available before import","!!$('[data-act=emulatorSetup]')&&!!$('[data-act=add][data-id=rom]')&&!romGroups.length");
+            await Js("$('[data-act=emulatorSetup]').click()");
+            await Dom("Core guide covers console profiles","Object.keys(data.romCores).length===12&&Object.keys(data.romCores).every(s=>$('.coreGuide').innerText.includes(consoleNames[s])&&$('.coreGuide').innerText.includes(coreNames[data.romCores[s]]))");
+            await Dom("Fresh setup explains PCSX2 selection","$('#emulatorSetup').innerText.includes('pcsx2-qt.exe')&&document.querySelectorAll('#emulatorSetup [data-act=emulatorSite]').length===3");
+            await Js("modal.close();setData({...demo,games:samples});go('library')");
+            await Task.Delay(1300);
+            await Dom("Sample library uses local profile","!data.username&&!data.avatar&&$('#profile').innerText.includes('Local player')&&!!$('.hero')&&romGroups.length>0");
+            await Capture("gallery/library");
+            await Js("data.theme='tide';accent();go('rom')");
+            await Task.Delay(1000);
+            await Capture("gallery/roms");
+            await Js("$('.romTools [data-act=emulatorSetup]').click()");
+            await Capture("gallery/emulators");
+            await Dom("ROM toolbar opens setup","!!$('#emulatorSetup [data-act=add][data-id=rom]')");
+            if(Environment.GetCommandLineArgs().Contains("--gallery")){
+                await Js("go('library');data.theme='iris';accent()");
+                await Task.Delay(200);
+                await Js("showHistory('rom','','2026-11-21');calendarState.game=calendarState.rows.find(g=>g.title==='Super Mario World').id;drawHistory()");
+                await WaitFor("!!$('.historyVideo,.noVideo')",15000);
+                await Dom("Gallery includes history video previews","$('.calInfo h2')?.textContent==='Super Mario World'&&document.querySelectorAll('.historyVideo').length===4");
+                await Task.Delay(950);
+                await Capture("gallery/history");
+            }
+            await Js("modal.close();data.ps2=true;addGame();$('#modal [data-act=emulatorSetup]').click()");
+            await Dom("Configured PCSX2 offers direct import from Add game","!!$('#emulatorSetup [data-act=add][data-id=ps2]')");
+            ClientSize=new Size(900,600);await Task.Delay(300);
+            await Dom("Emulator guide fits the compact dialog","$('#emulatorSetup').scrollWidth<=$('#emulatorSetup').clientWidth");
+            Close();return;
+        }
         if(Environment.GetCommandLineArgs().Contains("--test-history")){
             async Task Report(string code)=>File.AppendAllText(report,await Js(code)+"\n");
             Check("Ignore unknown dates",ReleaseHistory.UnixRelease(0,"Steam")==null && ReleaseHistory.UnixRelease(-1,"Steam")==null);
