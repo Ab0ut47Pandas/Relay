@@ -52,7 +52,7 @@ internal sealed partial class Window : Form {
                 core.WebResourceRequested+=(_,e)=>{
                     string f=e.Request.Uri[WebOrigin.Length..];
                     if(f=="")f="index.html";
-                    string type=f switch{"index.html"=>"text/html; charset=utf-8","app.css" or "shop.css" or "downloads.css" or "controllers.css" or "analog.css" or "personal.css"=>"text/css; charset=utf-8","app.js" or "icons.js" or "roms.js" or "shop.js" or "downloads.js" or "controllers.js" or "analog.js" or "organize.js" or "actions.js"=>"application/javascript; charset=utf-8","relay.ico"=>"image/x-icon",_=>""};
+                    string type=f switch{"index.html"=>"text/html; charset=utf-8","app.css" or "shop.css" or "downloads.css" or "controllers.css" or "analog.css" or "personal.css" or "history.css"=>"text/css; charset=utf-8","app.js" or "icons.js" or "roms.js" or "shop.js" or "downloads.js" or "controllers.js" or "analog.js" or "organize.js" or "actions.js" or "history.js"=>"application/javascript; charset=utf-8","relay.ico"=>"image/x-icon",_=>""};
                     var stream=type!=""? Assembly.GetExecutingAssembly().GetManifestResourceStream("Relay.ui."+f):null;
                     e.Response=env.CreateWebResourceResponse(stream,stream==null?404:200,stream==null?"Not Found":"OK","Content-Type: "+type+"\r\nCache-Control: no-store");
                 };
@@ -69,7 +69,7 @@ internal sealed partial class Window : Form {
             } catch(Exception ex){Log("Window",ex);Environment.ExitCode=1;if(!test)MessageBox.Show(this,ex.Message,Text);Close();}
         };
         Deactivate+=(_,_)=>StopAnalog();
-        FormClosed+=(_,_)=>{overlayStop.Cancel();raStop.Cancel();raAccess?.Dispose();StopGameManuals();bookStop.Cancel();StopAnalog();};
+        FormClosed+=(_,_)=>{historyStop.Cancel();overlayStop.Cancel();raStop.Cancel();raAccess?.Dispose();StopGameManuals();bookStop.Cancel();StopAnalog();};
         FormClosing+=(_,evt)=>{if(busy && !test)evt.Cancel=true;ConfirmClosingDownloads(evt);};
     }
     void Send(object obj){
@@ -116,12 +116,14 @@ internal sealed partial class Window : Form {
             var data=json.RootElement;string action=data.Str("action"),id=data.Str("id"),value=data.Str("value").Trim();
             if(busy && action is "downloads" or "controllers")return;
             if(busy && action is not ("detail" or "fileJob")) {Toast("Please wait for the scan to finish.");return;}
-            if(test && action is not ("ready" or "detail" or "uiError" or "compare" or "downloads" or "queue" or "controllers" or "heStart" or "heStop" or "hePing" or "appearance" or "planTitle" or "saveView" or "deleteView" or "queueBatch") &&
+            if(test && action is not ("ready" or "detail" or "uiError" or "compare" or "downloads" or "queue" or "controllers" or "heStart" or "heStop" or "hePing" or "appearance" or "planTitle" or "saveView" or "deleteView" or "queueBatch" or "setRelease" or "historyVideos" or "stopVideos") &&
                 !(storeTest && action is "shop" or "remoteGames" or "store" or "product" or "offer" or "signIn"))return;
             if(test && action=="compare" && value!="Cyberpunk 2077")throw new InvalidOperationException("Unexpected test request");
             switch(action){
                 case "uiError": Log("Interface",new Exception(value[..Math.Min(300,value.Length)]));return;
                 case "ready" when started: return;
+                case "indexHistory":await RefreshHistory();return;
+                case "stopVideos":videoSearch?.Cancel();return;
                 case "appearance":case "planTitle":case "saveView":case "deleteView":case "queueBatch":
                     Personalize(action,id,value);return;
                 case "ready":case "refresh":
@@ -130,6 +132,7 @@ internal sealed partial class Window : Form {
                         library=await Task.Run(()=>Library.Scan(!test));
                         lastJobs=null;
                         Send(library.View(prefs));
+                        if(action=="ready" && Environment.GetCommandLineArgs().Contains("--history"))Send(new{type="openHistory"});
                         if(action=="ready" && Environment.GetCommandLineArgs().Contains("--welcome"))Send(new{type="welcome"});
                         if(action=="ready" && Environment.GetCommandLineArgs().Contains("--analog"))Send(new{type="openAnalog"});
                         if(action=="ready" && Environment.GetCommandLineArgs().Contains("--controllers")) Send(new{type="added",source="controllers"});
@@ -185,6 +188,9 @@ internal sealed partial class Window : Form {
             if(!library.Games.TryGetValue(id,out var g))return;
             switch(action){
                 case "detail":Detail(g);break;
+                case "setRelease":SetRelease(g,value);break;
+                case "historyVideos":await SearchHistory(g,value);break;
+                case "watchHistory":OpenHistoryVideo(g,value);break;
                 case "manual" when g.Source=="rom":await ReadManual(g);break;
                 case "attachManual" when g.Source=="rom":await AttachManual(g);break;
                 case "detachManual" when g.Source=="rom":

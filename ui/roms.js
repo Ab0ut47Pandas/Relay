@@ -47,6 +47,7 @@ function romBar(){
  const filtered=romGroups.filter(matchMedia);
  return `<div class="systems"><div class="row romTools">
   <div class="grow"><h2>${systemFilter==="all"?"All systems":e(consoleNames[systemFilter])}</h2><div class="small">${number(romGroups.length)} titles · ${number(count)} files · ${number(manuals)} manuals</div></div>
+  ${button("onThisDay","rom","calendar","","","This day in ROM history")}
   ${button("overlaySettings","","monitor-play","Steam overlay · "+overlayMode())}
   ${button("raSetup","","trophy","RetroAchievements")}
   <select id="romMedia" aria-label="Filter ROMs">${Object.entries({all:"All media",achievements:"With achievements",manual:"With manual",missing:"Missing manual",noart:"Missing artwork"}).map(([k,v])=>`<option value="${k}" ${mediaFilter===k?"selected":""}>${v}</option>`).join("")}</select>

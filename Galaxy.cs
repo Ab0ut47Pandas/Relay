@@ -49,6 +49,7 @@ public sealed partial class Library {
                 using var meta=JsonDocument.Parse(row.GetString(3));
                 string Tag(string key) => meta.RootElement.TryGetProperty(key,out var list) && list.ValueKind==JsonValueKind.Array ? string.Join(", ",list.EnumerateArray().Take(3).Select(v=>v.ToString())) : "";
                 g.Genre=Tag("genres");g.Developer=Tag("developers");
+                g.CatalogRelease=ReleaseHistory.UnixRelease(meta.RootElement.Str("releaseDate").Num(),"GOG Galaxy");
             }
             if(!row.IsDBNull(4)) {
                 using var msg=JsonDocument.Parse(row.GetString(4));

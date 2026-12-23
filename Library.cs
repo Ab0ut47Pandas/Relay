@@ -20,6 +20,8 @@ public sealed class Game {
     public string Edition {get;set;}="";
     public int Rank {get;set;}
     public int Year {get;set;}
+    public GameRelease? CatalogRelease {get;set;}
+    public GameRelease? SteamRelease {get;set;}
     public string Developer { get; set; } = "";
     public string Info { get; set; } = "";
     public string Cover { get; set; } = "";
@@ -50,6 +52,7 @@ public sealed class Game {
 }
 public sealed class Preferences {
     public string Theme {get;set;}="volt";
+    public Dictionary<string,string> ReleaseDates {get;set;}=[];
     public string Density {get;set;}="normal";
     public Dictionary<string,TitlePlan> Plans {get;set;}=[];
     public List<SavedView> Views {get;set;}=[];
@@ -127,6 +130,7 @@ public static class Files {
     }
 }
 public sealed partial class Library {
+    [JsonIgnore] internal ReleaseHistory History=new();
     public Dictionary<string,Game> Games {get;set;} = [];
     public List<Contact> Friends {get;set;} = [];
     public string Username {get;set;} = "";
@@ -162,6 +166,7 @@ public sealed partial class Library {
         void Run(string name,Action scan) {
             try {scan();} catch(Exception ex) {lib.Warnings.Add(name+" could not be refreshed. Saved entries are still available.");Files.Log(name,ex);}
         }
+        Run("Release dates",()=>lib.History=ReleaseHistory.Load());
         Run("ROM collection",()=>lib.Roms=RomCollection.Load());
         Run("Launchers",lib.FindClients);
         Run("GOG Galaxy",lib.Galaxy);
@@ -195,6 +200,8 @@ public sealed partial class Library {
         Local(p);
         var games=Games.Values.Select(g=>new {
             g.Id,g.Title,g.Source,g.Group,g.Genre,g.Developer,g.Minutes,g.Size,g.Platform,g.Edition,g.Rank,g.Year,g.RetroId,g.Shared,
+            release=History.Resolve(g,p),
+            historyTopic=HistoryVideos.Topic(g),
             hasManual=g.Source=="rom" && (p.Manuals.ContainsKey(g.Group) || Roms.Media.GetValueOrDefault(g.Group)?.Manual!=null),
             last=Math.Max(g.Last,p.Launched.GetValueOrDefault(g.Id)),
             installed=g.Installed || (p.Overrides.TryGetValue(g.Id,out var file) && File.Exists(file)),
@@ -208,7 +215,7 @@ public sealed partial class Library {
         var recent=Games.Values.Where(g=>g.Awards.Count>0).DistinctBy(g=>g.RetroId>0?"ra:"+g.RetroId:g.Id)
             .SelectMany(g=>g.Awards.Where(a=>a.Time>0 && a.Earned).Select(a=>new {g.Id,a.Name,a.Icon,a.Time})).OrderByDescending(a=>a.Time).Take(30);
         var romOverlay=new {available=SteamRomOverlay.Find()!=0,disabled=p.DisableRomOverlay};
-        return new {type="state",romOverlay,steamFamily=FamilySummary(),ra=Roms.Ra.Summary(Games.Values),romFolder=Directory.Exists(Roms.Folder),ps2=Roms.HasPs2,games,recent,Friends,Username,Avatar,Scanned,clients=Clients.Keys,active=Active,warnings=Warnings,p.Favorites,p.Layout,p.Sort,p.InstallQueue,p.Theme,p.Density,p.Plans,p.Views};
+        return new {type="state",historyUpdated=History.Updated,romOverlay,steamFamily=FamilySummary(),ra=Roms.Ra.Summary(Games.Values),romFolder=Directory.Exists(Roms.Folder),ps2=Roms.HasPs2,games,recent,Friends,Username,Avatar,Scanned,clients=Clients.Keys,active=Active,warnings=Warnings,p.Favorites,p.Layout,p.Sort,p.InstallQueue,p.Theme,p.Density,p.Plans,p.Views};
     }
 }
 

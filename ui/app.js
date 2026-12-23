@@ -61,7 +61,7 @@ function setData(state){
 }
 function nav(){
  const item=(k,n)=>`<button class="nav ${page===k?"on":""} ${brands[k]&&k!=="rom"?"sub":""}" ${act("nav",k)}>${pages[k]?svg(pages[k][1]):brand(k)}${e(label(k))}${n?`<span class="count">${number(n)}</span>`:""}</button>`;
- $("#nav").innerHTML=["library","rom",...Object.keys(pages).slice(1)].map(k=>item(k,k==="rom"?romGroups.length:k==="favorites"?stars.size:k==="downloads"?dlCount():k==="controllers"?padCount():0)).join("")+
+ $("#nav").innerHTML=["library","rom","anniversary",...Object.keys(pages).slice(1)].map(k=>k==="anniversary"?calendarNav():item(k,k==="rom"?romGroups.length:k==="favorites"?stars.size:k==="downloads"?dlCount():k==="controllers"?padCount():0)).join("")+
  `<div class="divider"></div><div class="label">Platforms</div>`+
  sources.filter(k=>k!=="rom").map(k=>item(k,all.filter(g=>g.source===k).length)).join("");
  $("#profile").innerHTML=`<button class="me" ${act("nav","friends")}>${avatar(data.avatar,data.username)}<span><strong class="ell">${e(data.username||"Local player")}</strong><small>${data.username?"Steam profile":"Local library"}</small></span></button>${button("settings","","settings","","clear","Settings & data")}`;
@@ -277,7 +277,7 @@ function settings(){
  <h3>Store browser</h3>
  <p>Stores have a separate browser profile in Relay. Cookies can keep you signed in here. Your regular browser has its own session. Use the browser button if sign-in or payment needs another site.</p>
  <div class="row">${button("clearStores","","trash-2","Clear store data")}</div>
- <small>Relay 0.11.0 · Windows x64</small></div></div>`,true);
+ <small>Relay 0.12.0 · Windows x64</small></div></div>`,true);
 }
 function awardContent(g){
  const awards=[...detail.awards].sort((a,b)=>(!!b.earned)-(!!a.earned)||(b.time||0)-(a.time||0));
@@ -322,6 +322,7 @@ function details(){
  const tags=[g.genre,g.developer,g.size?bytes(g.size):"",g.last?"Last played "+date(g.last):""].filter(Boolean);
  const versions=g.source==="rom"?romVersions(g):g.family.length>1?`<div class="tags section">${g.family.map(x=>`<button ${act("version",x.id)} class="btn ${g===x?"liked":""}">${brand(x.source)}${label(x.source)}${x.installed?svg("circle-check"):""}</button>`).join("")}</div>`:"";
  const overview=`<div class="tags">${tags.map(t=>`<span class="pill">${e(t)}</span>`).join("")}</div>${versions}
+ <div class="tags titleDates">${gameHistoryLink(g)}</div>
  ${familyDetails(g)}${stateFor(g).status||stateFor(g).tags?.length||stateFor(g).hidden?`<div class="tags planLine">${titleMarks(g)}${(stateFor(g).tags||[]).map(t=>`<span class="pill">${e(t)}</span>`).join("")}</div>`:""}
  ${detail.info?`<p style="margin:14px 0">${e(detail.info)}</p>`:""}
  ${g.source==="rom"?romManual(g):""}
@@ -333,7 +334,7 @@ function details(){
  <div class="tabs">${["Overview","Achievements","Organize","Launch options"].map(t=>`<button class="${t===tab?"sel":""}" ${act("tab",t)}>${t}${t==="Achievements"&&g.total?` <span class="pill">${g.total}</span>`:""}</button>`).join("")}</div>
  <div class="content">${content}</div>`);
 }
-function inspect(id,t="Overview"){dialogId=id;tab=t;reveal=false;send("detail",id)}
+function inspect(id,t="Overview"){stopHistory();dialogId=id;tab=t;reveal=false;send("detail",id)}
 function changePage(){limit=72;slide=0;scroller.scrollTop=0;paint()}
 function perform(cmd,id,value){
  if(shopState){
@@ -344,7 +345,7 @@ function perform(cmd,id,value){
   }
   return;
  }
- if(organizeAction(cmd,id))return;
+ if(historyAction(cmd,id)||organizeAction(cmd,id))return;
  switch(cmd){
   case "compare":compare();break;
   case "analog":analog();break;
@@ -403,7 +404,7 @@ document.addEventListener("keydown",ev=>{
 });
 document.addEventListener("input",ev=>{if(ev.target.id==="query"){query=ev.target.value.trim();viewName="";changePage()}});
 document.addEventListener("change",ev=>{if(ev.target.id==="edition"){inspect(ev.target.value,tab);return}if(ev.target.id==="sort"){viewName="";data.sort=sort=ev.target.value;send("sort","",sort);changePage()}});
-modal.addEventListener("close",()=>{heStop();document.body.append($("#toast"));dialogId="";detail=null});
+modal.addEventListener("close",()=>{stopHistory();heStop();document.body.append($("#toast"));dialogId="";detail=null});
 window.chrome.webview.addEventListener("message",ev=>{
  const msg=ev.data;
  switch(msg.type){
@@ -415,8 +416,11 @@ window.chrome.webview.addEventListener("message",ev=>{
  case "transfers":receiveTransfers(msg);break;
  case "shopClosed":shopClosed(msg);break;
  case "offers":if(msg.term===storeTerm){offers[msg.platform]=msg;if(page==="stores"&&query===storeTerm)paint()}break;
- case "played":if($(".suggestion")&&modal.open)modal.close();if(byId.has(msg.id)){const played=byId.get(msg.id);played.last=msg.time;played.family.sort(sortCopies);slide=0;paint()}break;
+ case "played":if(($(".suggestion")||$("#gamingHistory"))&&modal.open)modal.close();if(byId.has(msg.id)){const played=byId.get(msg.id);played.last=msg.time;played.family.sort(sortCopies);slide=0;paint()}break;
  case "state":setData(msg);break;
+ case "openHistory":showHistory();break;
+ case "historyVideos":historyVideos(msg);break;
+ case "releaseUpdated":case "historyUpdated":historyUpdate(msg);break;
  case "welcome":welcome();break;
  case "personalized":personalized(msg);break;
  case "batchDone":go("downloads");toast(number(msg.count)+" added to your install list.");break;

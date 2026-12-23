@@ -32,6 +32,53 @@ internal sealed partial class Window {
             Environment.ExitCode=1;
         }
         await WaitFor("!!document.querySelector('.card')",45000);
+        if(Environment.GetCommandLineArgs().Contains("--test-history")){
+            async Task Report(string code)=>File.AppendAllText(report,await Js(code)+"\n");
+            Check("Ignore unknown dates",ReleaseHistory.UnixRelease(0,"Steam")==null && ReleaseHistory.UnixRelease(-1,"Steam")==null);
+            Check("Public search safely encodes title",HistoryVideos.SearchUrl("A & B").EndsWith("history%20of%20A%20%26%20B"));
+            Check("Disambiguate names by system",HistoryVideos.Topic(new Game{Id="rom_test",Platform="NES",Title="Star Voyager"})=="Star Voyager NES");
+            Check("Empty video response supports browser fallback",HistoryVideos.ReadResults("<html></html>").Length==0);
+            await Report("({total:calendarGames().length,pc:calendarGames('pc').length,rom:calendarGames('rom').length,steam:calendarGames().filter(g=>g.release.source.includes('Steam')).length,days:new Set(calendarGames().map(g=>g.release.date.slice(5))).size,day:todayKey(),matches:eventsOn(todayKey(),'all').map(g=>[g.title,g.release.date,g.release.source])})");
+            await Dom("Desktop and console coverage","calendarGames('pc').length>1000&&calendarGames('rom').length>1000");
+            await Dom("Calendar date math skips release year and handles leap day","anniversary('2000-02-29','2024-02-29')===24 && !anniversary('2000-02-29','2025-03-01') && !anniversary('2025-12-23','2025-12-23')");
+            await Js("$('#nav [data-act=onThisDay]').click()");
+            await WaitFor("!!$('#gamingHistory')",2500);
+            await Dom("Only past matching month and day","calendarState.rows.length>0&&calendarState.rows.every(g=>anniversary(g.release.date,todayKey())>0)");
+            await WaitFor("!!$('.historyVideo,.noVideo')",15000);
+            await Report("[calendarState.game,document.querySelectorAll('.historyVideo').length,$('.calInfo')?.innerText]");
+            await Capture("history/today");
+            await Js("window.smw=all.find(g=>g.platform==='SNES'&&g.title==='Super Mario World');showHistory('rom','','2026-11-21')");
+            await Dom("ROM day filter and platform date","calendarState.rows.every(g=>g.source==='rom')&&calendarState.rows.some(g=>g.titleKey===smw.titleKey)");
+            await Js("calendarState.game=calendarState.rows.find(g=>g.titleKey===smw.titleKey).id;drawHistory()");
+            await WaitFor("!!$('.historyVideo,.noVideo')",15000);
+            await Dom("Four live YouTube results for the SNES title","document.querySelectorAll('.historyVideo').length===4&&$('.historyVideo').dataset.value.length===11");
+            await Report("[...document.querySelectorAll('.historyVideo strong')].map(n=>n.textContent)");
+            await Capture("history/rom");
+            await Dom("Older replies cannot replace current results","(()=>{historyVideos({ticket:'stale',id:calendarState.game,items:[]});return !!$('.historyVideo')})()");
+            await Js("if(calendarState.rows.length>1){window.oldPick=calendarState.game;perform('dayGame','random')}else window.oldPick=''");
+            await Dom("Shuffle avoids repeat","calendarState.game!==oldPick");
+            await Js("perform('historyMode','pc')");
+            await Dom("PC only","calendarState.rows.every(g=>g.source!=='rom')");
+            await Js("showHistory('all','','1950-01-01')");
+            await Dom("Empty day has guidance","!!$('#gamingHistory .empty')");
+            await Js("modal.close()");
+            await Task.Delay(150);
+            await Js("window.pcTitle=all.find(g=>g.title==='Cyberpunk 2077'&&g.source==='steam')||calendarGames('pc')[0];inspect(pcTitle.id)");
+            await WaitFor("!!$('dialog [data-act=titleHistory]')",4000);
+            await Js("$('dialog [data-act=titleHistory]').click()");
+            await WaitFor("!!$('.historyVideo,.noVideo')",15000);
+            await Dom("Game details open its own history","calendarState.game===pcTitle.id&&calendarState.single&&!!$('.historyVideo')");
+            await Capture("history/pc");
+            ClientSize=new Size(900,600);await Task.Delay(300);
+            await Dom("Compact calendar fits the dialog","$('#gamingHistory').scrollWidth<=$('#gamingHistory').clientWidth");
+            await Js("perform('editRelease');$('#customDay').value='1996-02-29';perform('saveDate',pcTitle.id)");
+            await WaitFor("pcTitle.release?.date==='1996-02-29'",2500);
+            await Dom("Custom release date appears on leap day","eventsOn('2024-02-29','pc').some(g=>g.titleKey===pcTitle.titleKey)");
+            await Js("perform('resetDate',pcTitle.id)");
+            await WaitFor("pcTitle.release?.source!=='Your date'",2500);
+            await Js("modal.close();stopHistory()");
+            Close();return;
+        }
         if(Environment.GetCommandLineArgs().Contains("--test-personal")){
             await Js("go('library');settings();perform('theme','iris');perform('density','compact')");
             await WaitFor("document.documentElement.dataset.theme==='iris' && data.density==='compact'",3500);

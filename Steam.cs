@@ -58,9 +58,9 @@ internal sealed class KV : Dictionary<string,KV> {
 
 public sealed partial class Library {
     static string SteamRoot => Reg(@"HKEY_CURRENT_USER\Software\Valve\Steam","SteamPath");
-    // Recent Steam versions split appinfo into shards. Parse only the common name and type.
-    static Dictionary<string,(string name,string type)> AppNames(string dir) {
-        Dictionary<string,(string,string)> result=[];
+    // Read dated fields only from the common block, not nested branches or depot manifests.
+    static Dictionary<string,(string name,string type,GameRelease? release)> AppNames(string dir) {
+        Dictionary<string,(string,string,GameRelease?)> result=[];
         if(!Directory.Exists(dir))return result;
         foreach(var file in Directory.EnumerateFiles(dir,"appinfo_*.vdf")){
             try {
@@ -76,17 +76,32 @@ public sealed partial class Library {
                     if(b[pos]!=0 || b[pos+5]!=2 || b[pos+14]!=0)continue;
                     pos+=19;
                     string name="",type="";
-                    while(pos+5<end && b[pos] is 1 or 2){
-                        byte tag=b[pos++];int k=Int(pos);pos+=4;
-                        if(tag==2){pos+=4;continue;}
+                    int depth=0,original=0,store=0;
+                    while(pos<end){
+                        byte tag=b[pos++];
+                        if(tag==8){if(depth==0)break;depth--;continue;}
+                        if(pos+4>end)break;
+                        int k=Int(pos);pos+=4;
+                        if(k<0||k>=keys.Length)break;
+                        if(tag==0){depth++;continue;}
+                        if(tag is 2 or 3 or 4 or 6){
+                            if(pos+4>end)break;
+                            if(depth==0 && tag==2){
+                                if(keys[k]=="original_release_date")original=Int(pos);
+                                if(keys[k]=="steam_release_date")store=Int(pos);
+                            }
+                            pos+=4;continue;
+                        }
+                        if(tag is 7 or 10){pos+=8;continue;}
+                        if(tag!=1)break;
                         int z=Array.IndexOf(b,(byte)0,pos,end-pos);
-                        if(z<0 || k<0 || k>=keys.Length)break;
-                        if(keys[k]=="name")name=Encoding.UTF8.GetString(b,pos,z-pos);
-                        if(keys[k]=="type")type=Encoding.UTF8.GetString(b,pos,z-pos);
+                        if(z<0)break;
+                        if(depth==0&&keys[k]=="name")name=Encoding.UTF8.GetString(b,pos,z-pos);
+                        if(depth==0&&keys[k]=="type")type=Encoding.UTF8.GetString(b,pos,z-pos);
                         pos=z+1;
-                        if(name!="" && type!="") break;
                     }
-                    if(name!="")result[Int(i).ToString()]=(name,type);
+                    if(name!="")result[Int(i).ToString()]=(name,type,
+                        ReleaseHistory.UnixRelease(original,"Original release · Steam")??ReleaseHistory.UnixRelease(store,"Steam store"));
                 }
             } catch(Exception ex) { Log("Steam app names",ex); }
         }
@@ -155,6 +170,7 @@ public sealed partial class Library {
         int failed=0;
         foreach(var g in Games.Values.Where(x=>x.Source=="steam" && x.Key.Num()>0)) {
             var id=g.Key;
+            if(names.TryGetValue(id,out var details))g.SteamRelease=details.release;
             var dir=Path.Combine(cache,"librarycache",id);
             if(Directory.Exists(dir)) {
                 string[] jpg=Directory.GetFiles(dir,"*.jpg",SearchOption.AllDirectories);

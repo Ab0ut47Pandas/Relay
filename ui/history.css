@@ -1,0 +1,41 @@
+.titleDates{margin:12px 0}.titleDates button{color:var(--lime);border-color:var(--ring);background:var(--wash)}
+dialog.calendarBox{width:min(960px,95vw);max-width:95vw;max-height:94vh}
+#gamingHistory{padding:25px 28px 23px;overflow:auto}
+.calHeading,.calControls,.calChoices,.calFooter,.calMeta,.calPlatform,.ytHeading,.calCredits{display:flex;align-items:center}
+.calHeading,.calControls,.calFooter{justify-content:space-between;gap:12px}
+.calHeading{padding-right:40px;margin-bottom:18px}.calHeading .label{color:var(--lime);margin-bottom:7px}.calHeading h2{font-size:26px}
+.calControls{flex-wrap:wrap;gap:10px;margin-bottom:14px}.calDate,.calChoices{gap:6px}
+.calDate input,.calChoices select,.editRelease input{font-size:14px;font-weight:550;border-radius:9px;height:37px;background:var(--raised);border:1px solid var(--line);color:var(--text);padding:0 11px}
+.calDate input,.editRelease input{width:152px}.calDate input:focus,.editRelease input:focus{border-color:var(--lime)}
+.calDate button,.calChoices button,.calHeading button{height:37px}.calChoices{margin-bottom:14px}
+.calChoices select{flex:1;text-overflow:ellipsis}.calChoices button:last-child{margin-left:6px}
+.calFeature{isolation:isolate;position:relative;overflow:hidden;border-radius:16px;display:flex;align-items:center;gap:25px;padding:22px 25px;background:radial-gradient(ellipse at 3% 90%,var(--wash),transparent 66%),var(--raised);border:1px solid var(--line)}
+.calBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.17;z-index:-2;filter:saturate(.8)}
+.calFeature:has(.calBg):before{content:"";z-index:-1;position:absolute;inset:0;background:linear-gradient(95deg,#090c14cc,transparent)}
+.calPoster{width:138px;flex:none;box-shadow:0 8px 22px #0005;border-radius:10px}
+.calPoster .art{aspect-ratio:2/3}.calPoster .romart{aspect-ratio:1/1.2;background:var(--bg)}
+.calPoster .badge,.calPoster .mark{display:none}.calInfo{flex:1}
+.calInfo .label{color:var(--lime);font-size:12px;letter-spacing:.14em;line-height:1.5}
+.calInfo h2{font-size:clamp(24px,2.5vw,35px);letter-spacing:-.03em;line-height:1.11;margin:7px 0 10px;overflow-wrap:anywhere}
+.calPlatform,.calMeta,.calCredits{font-size:13px;color:#d2d4df;gap:7px}
+.calPlatform svg{width:16px;height:16px;flex:none}.calMeta{flex-wrap:wrap;min-height:29px}.calMeta strong{color:var(--text);font-weight:600}
+.calMeta button{width:26px;height:26px}.calMeta button svg{width:14px;height:14px}.calCredits{color:#bcbfce}
+.editRelease{flex-wrap:wrap;margin:5px 0 10px}.editRelease input{width:155px}
+.calInfo .heroactions{flex-wrap:wrap;margin-top:15px}.calInfo .heroactions .btn{height:39px}
+.ytHeading{margin:20px 0 13px;gap:10px}.ytHeading>svg{width:30px;height:30px;flex:none}
+.ytHeading h3{font-size:17px}.ytHeading small{margin-top:2px;font-size:12px;color:var(--muted)}
+.videoGrid{display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.historyVideo{display:flex;flex-direction:column;gap:0;text-align:left;align-items:stretch;justify-content:start;color:var(--text);border-radius:10px}
+.preview{position:relative;background:var(--raised);border-radius:9px;overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center;border:1px solid var(--line)}
+.preview>svg{width:24px;height:24px;color:var(--muted)}
+.preview img{position:absolute;inset:0;height:100%;width:100%;object-fit:cover}
+.preview span{position:absolute;bottom:5px;right:5px;font-weight:650;font-size:11px;padding:2px 5px;background:#000d;border-radius:4px;color:#fff}
+.historyVideo strong{margin:8px 0 4px;font-size:13.5px;line-height:1.33;font-weight:620;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.historyVideo:hover .preview{border-color:var(--lime)}.historyVideo:hover strong{color:var(--lime)}
+.historyVideo small,.calFooter,.noVideo{color:var(--muted);font-size:12px}
+.calFooter{margin-top:17px;padding-top:10px;border-top:1px solid var(--line)}
+.calFooter .btn{height:28px;padding:0 5px;font-size:12px}.calFooter .btn svg{width:14px;height:14px}
+#videoResults .noVideo{padding:10px 14px;background:var(--raised);border-radius:10px}
+#gamingHistory .empty{min-height:220px}
+@media(max-width:810px){.videoGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.calPoster{width:105px}.calHeading h2{font-size:21px}.calFeature{gap:17px;padding:16px}.calDate input{width:130px}.calHeading,.calControls{flex-wrap:wrap}}
+@media(max-height:770px){#gamingHistory{padding:18px 22px}.calHeading{margin-bottom:12px}.calHeading h2{font-size:23px}.calFeature{padding:15px 20px}.calPoster{width:113px}.calInfo h2{font-size:24px}.calInfo .heroactions{margin-top:10px}.calFooter{margin-top:10px}.ytHeading{margin:15px 0 8px}}

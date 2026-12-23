@@ -14,7 +14,7 @@
     <SelfContained>false</SelfContained>
     <DebugType>embedded</DebugType>
     <PathMap>$(MSBuildProjectDirectory)=/_/Relay</PathMap>
-    <Version>0.11.0</Version>
+    <Version>0.12.0</Version>
     <Product>Relay Game Library</Product>
   </PropertyGroup>
   <ItemGroup>

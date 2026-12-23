@@ -4,7 +4,7 @@ Relay is a local Windows game library. Run Relay.exe, then select a cover to see
 
 ## Install on Windows
 
-1. Download **Relay-0.11.0-Setup.exe** from [Releases](https://github.com/Ab0ut47Pandas/Relay/releases/latest). This build targets Windows 10 version 2004 or later and Windows 11 on x64. The installer is unsigned.
+1. Download **Relay-0.12.0-Setup.exe** from [Releases](https://github.com/Ab0ut47Pandas/Relay/releases/latest). This build targets Windows 10 version 2004 or later and Windows 11 on x64. The installer is unsigned.
 2. Close Relay and games using its shared Steam shortcut. Run Setup from your normal Windows account. Choose whether to add a desktop shortcut, then select **Install**. Setup adds a Start menu entry and includes .NET. It uses [Microsoft's Evergreen bootstrapper](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution) if WebView2 is missing, which requires internet access.
 3. Open Relay. **Quick setup** shows the platforms found and lets you set a theme and cover size. Reopen it anytime from the gear beside your profile. Games, emulators, firmware, cloud libraries and accounts are not included. Sign in only to services you choose.
 4. Install a newer version in place with the same procedure. To remove Relay, use Windows **Settings → Apps → Installed apps**. Setup keeps user data, existing user-created shortcuts, games and saves. These files can contain personal information. General library data lives in %LOCALAPPDATA%\RelayLibrary and binaries live in %LOCALAPPDATA%\Programs\RelayLibrary.
@@ -16,6 +16,16 @@ Relay is a local Windows game library. Run Relay.exe, then select a cover to see
 - **Pick for me** draws an installed game from your current results. Only **Play** starts it.
 - **Ready to install** finds titles for which Relay can send an install request. Choose the download icon by the filters to add up to 100 eligible games to the install list. **Start next** in Downloads requests one installation. Confirm any required choices in the original client.
 - The gear beside your profile has six color schemes and three grid sizes. Changes apply immediately.
+
+## This day in gaming history
+
+Open **On this day** in the sidebar, or start Relay with `--history`. Relay picks a visible library game released on the same month and day in an earlier year. Choose **PC**, **ROMs** or **All games**, select another date, or use **Pick another**. The list groups editions that share a title and release date. A day without matches offers the next anniversary when available. Nothing launches until you choose Play.
+
+**Game history** on a game's overview also works for games without an exact date. Use the pencil beside the date to add or correct it for that copy. **Reset** returns to the imported date. A local override survives refreshes.
+
+Relay reads dates from Steam’s app cache and GOG Galaxy. **Release dates → Import release dates** downloads the [LaunchBox metadata archive](https://gamesdb.launchbox-app.com/Metadata.zip) once, currently about 110 MB, and builds a local index. The archive is discarded after import. Relay matches names on the same platform, skips conflicting dates and year-only records, and excludes common placeholder dates. No library list is uploaded. Dates are estimates for a particular platform, store or region and may differ from the original worldwide release. The calendar works offline once imported.
+
+Opening history requests a public YouTube search for “history of” followed by the selected game's title and console or a video game development keyword. Relay previews up to four ordinary video results in search order, using the public search page and its thumbnails. No YouTube credentials are needed. Video links open in the default browser. Results may include lore, unrelated games or spoilers. If search markup changes or YouTube cannot return previews, **All results** opens the search directly. Successful responses are cached in memory for 30 minutes.
 
 ## Controllers and Steam Input
 

@@ -27,6 +27,10 @@ internal static class Program {
                 }
                 return;
             }
+            if(args.Length==2 && args[0]=="--index-history"){
+                ReleaseHistory.Import(Path.GetFullPath(args[1]),CancellationToken.None);
+                return;
+            }
             if(args.Contains("--index-ra")){
                 var lib=new Library{Roms=RomCollection.Load()};
                 lib.Local(Read<Preferences>(Settings));
